@@ -1,0 +1,19 @@
+{
+  "hello": "world",
+  "childObject": {
+    "a": 1,
+    "secondLayerObject": {
+      "b": 2,
+      "c": 3
+    }
+  },
+  "childArray": [
+    123,
+    "abc",
+    true,
+    false,
+    null,
+    [],
+    {}
+  ]
+}
