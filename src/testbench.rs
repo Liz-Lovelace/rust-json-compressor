@@ -1,5 +1,5 @@
 use serde_json::Value;
-use crate::compressor::{compress_object, decompress_jsn};
+use crate::compressor::{compress_json, decompress_jsn};
 use colored::*;
 use std::io::{Write};
 use flate2::write::{GzEncoder, ZlibEncoder, DeflateEncoder};
@@ -18,30 +18,6 @@ impl GeneralPurposeCompressedResult {
             original_size,
             compressed_size,
         }
-    }
-
-    fn print(&self) {
-        let compression_percentage = 100.0 - (self.compressed_size as f64 / self.original_size as f64) * 100.0;
-        
-        let compression_text = if compression_percentage >= 0.0 {
-            format!("-{:.2}%", compression_percentage)
-        } else {
-            format!("+{:.2}%", -compression_percentage)
-        };
-        
-        let compression_colored = if compression_percentage >= 0.0 {
-            compression_text.green()
-        } else {
-            compression_text.red()
-        };
-        
-        println!(
-            "{:<10}{:<8}{:>4} -> {:<6}",
-            format!("{}:", self.name).dimmed(),
-            compression_colored,
-            self.original_size,
-            self.compressed_size
-        );
     }
 }
 
@@ -93,7 +69,7 @@ pub fn test_json_string(json_string: &str, source_name: &str) {
     let json_obj: Value = serde_json::from_str(&normalized_json).unwrap(); 
     
     // Compress the object into an arbitrary string format
-    let compressed = compress_object(json_obj.clone());
+    let compressed = compress_json(&normalized_json);
     let compressed_size = compressed.len();
     
     // Decompress back to a JSON string
@@ -138,7 +114,7 @@ pub fn test_json_string(json_string: &str, source_name: &str) {
         let original_compressed_size = compressed_original.len();
         
         // Our compressed data with standard compression
-        let compressed_ours = compress_with_algorithm(compressed.as_bytes(), algorithm);
+        let compressed_ours = compress_with_algorithm(&compressed, algorithm);
         let ours_compressed_size = compressed_ours.len();
         
         // Calculate delta between compressing raw JSON vs compressing our compressed JSON
